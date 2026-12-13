@@ -1,0 +1,10 @@
+{
+  "distanciaEntreFlechas": 1.25,
+  "alturaFlechas": 0.05,
+  "pois": [
+    {"id": "POI_1", "nombre": "Señal de evacuación (Laboratorio)", "posX": 0.0, "posZ": 0.0, "instruccion": "Salga del Laboratorio hacia el pasillo"},
+    {"id": "POI_2", "nombre": "Pasillo, frente a la puerta", "posX": 0.0, "posZ": 4.0, "instruccion": "Avance recto por el pasillo del 2do piso"},
+    {"id": "POI_3", "nombre": "Pasillo, bajo la escalera", "posX": -10.0, "posZ": 4.0, "instruccion": "Ingrese a la escalera de salida"},
+    {"id": "POI_4", "nombre": "Escalera al 1er piso (EXIT)", "posX": -10.0, "posZ": 6.0, "instruccion": "¡Llegó a la zona segura!"}
+  ]
+}

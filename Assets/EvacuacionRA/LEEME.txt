@@ -1,0 +1,131 @@
+=====================================================================
+ Evacuación RA · versión 3.1 (AR Foundation + ARCore, SIN Vuforia, con MODO SIN RA)
+ Plano de Evacuación Interactivo para Emergencias en Realidad Aumentada · Grupo 05
+ Unity 6 (URP) + AR Foundation 6 + Google ARCore XR Plugin · Android 10 o superior (ARM64)
+ Ruta: Laboratorio 2do piso -> Escalera al 1er piso · 4 POIs · 16 m
+=====================================================================
+
+QUÉ CAMBIÓ EN LA 3.1 (respecto a la 3.0)
+  - MODO SIN RA para celulares SIN ARCore (botón "Modo sin RA (plano y pasos)" en la pantalla de inicio;
+    se resalta en verde cuando el celular no tiene ARCore). No usa la cámara:
+      · Plano 2D de la ruta con su posición, el tramo recorrido y la salida.
+      · Flecha grande: hacia dónde caminar según la dirección del celular (giroscopio; si no hay,
+        brújula; si no, acelerómetro + magnetómetro). Solo se usa la dirección RELATIVA al inicio.
+      · Contador de pasos con el acelerómetro (no pide permisos). Cada paso avanza "Paso" metros
+        sobre la ruta solo si camina en la dirección del tramo; en las esquinas espera a que gire
+        (eso corrige el error de los pasos) y en cada esquina el largo del paso se ajusta solo.
+      · Botones: - / + (largo del paso, queda guardado), Paso manual, Alinear (mire hacia donde sigue
+        el pasillo y púlselo si la flecha se desvía).
+      · Mismo HUD de siempre: tramo, metros, aviso de giro, voz, vibración, llegada y registro CSV
+        (modo_inicio = sin_ra).
+  - ARCore pasa a "Optional": la app se instala y abre en cualquier Android 10+.
+  - El título "RUTA DE EVACUACIÓN" y el texto de estado ya no se cortan.
+
+QUÉ CAMBIÓ EN LA 3.0 (respecto a la 2.1)
+  - Se quitó Vuforia por completo. La RA ahora usa AR Foundation (Unity) con ARCore (Google).
+    Ya no hace falta clave de licencia.
+  - Detección del piso: AR Plane Manager + AR Raycast Manager (raycast desde el centro de la
+    pantalla). Solo acepta planos horizontales al menos 0,5 m bajo el celular (descarta mesas).
+    Una marca verde (retícula) muestra en el piso el punto detectado.
+  - Anclaje: al pulsar INICIAR se crea un ARAnchor (AR Anchor Manager) bajo el celular; la ruta
+    sigue al ancla para corregir la deriva.
+  - Estado de sensores: ahora viene de ARSession (Normal / Limitado / Sin seguimiento /
+    No compatible), con mensajes de poca luz, movimiento brusco, pocas texturas, etc.
+  - Si el celular no es compatible con ARCore, la pantalla de inicio lo dice claramente.
+    Si falta "Servicios de Google Play para RA", la app pide instalarlo.
+  - Linterna: se pide a la cámara de ARCore (AR Foundation 6.1+); si no, CameraManager de Android.
+  - Íconos: los .meta ya vienen como Sprite (se corrige el problema de íconos en cuadrados).
+  - Se retiró la corrección con letrero (RecalibracionSenal), que dependía de Vuforia.
+  - Menú 3 nuevo: "Revisar configuración AR" (dice qué falta antes de compilar).
+
+IMPORTANTE
+  - La RA (flechas 3D sobre la cámara) necesita ARCore: lista oficial de Google
+    https://developers.google.com/ar/devices
+  - Los celulares que no están en la lista (ej.: nubia Neo 3 5G) usan el MODO SIN RA.
+  - NO instale Vuforia en este proyecto: Vuforia 11.4 no se puede mezclar con AR Foundation.
+  - Use un proyecto NUEVO (no el de la v2.1).
+
+PASOS
+  1. Unity Hub > New project > Universal 3D (URP), Unity 6000.3.x.
+     Ruta corta: C:\RVRA\PROYECTO_FINAL\EvacuacionRA_ARF
+  2. Window > Package Management > Package Manager > Unity Registry:
+       - instale "AR Foundation"
+       - instale "Google ARCore XR Plugin"
+  3. File > Build Profiles > Android > Switch Platform.
+  4. Edit > Project Settings > XR Plug-in Management > pestaña Android (ícono de robot):
+       marque "Google ARCore".
+     Debajo, en XR Plug-in Management > ARCore: Requirement = Optional (el menú 1 también lo hace).
+     Luego, en XR Plug-in Management > Project Validation: pulse "Fix All".
+     (Si sale un aviso de Vulkan, el menú 1 lo deja en OpenGLES3.)
+  5. Cierre Unity. Copie las carpetas del zip dentro de la carpeta Assets del proyecto:
+       Assets/EvacuacionRA   y   Assets/StreamingAssets
+     (copie también los archivos .meta). Abra Unity y espere a que compile sin errores rojos.
+  6. Window > TextMeshPro > Import TMP Essential Resources (si lo pide).
+  7. Herramientas > Evacuación RA > 1. Configurar Player Settings (Android)
+  8. Herramientas > Evacuación RA > 2. Construir escena MVP
+  9. Herramientas > Evacuación RA > 3. Revisar configuración AR   -> todo debe salir con ✔
+ 10. File > Build Profiles > Android > Build. Guarde en ...\EvacuacionRA_ARF\APK\EvacuacionRA_v3.1.apk
+     Si Windows bloquea Unity.Android.Gradle.dll o Burst (Control inteligente de aplicaciones),
+     desactívelo solo para compilar y vuelva a activarlo al terminar.
+ 11. Instale el APK en el celular. Si es compatible con ARCore y Android pide instalar/actualizar
+     "Servicios de Google Play para RA", acepte. Si NO es compatible, cierre ese aviso y use el
+     botón "Modo sin RA".
+
+USO EN EL CELULAR
+  1. Párese en el punto de inicio (POI_1), mirando hacia la puerta.
+  2. Apunte la cámara al piso y mueva el celular despacio hasta ver "Piso detectado" y la marca verde.
+  3. Pulse INICIAR. Si en 8 s no detecta el piso, aparece "Iniciar igual" (altura estimada 1,3 m).
+  4. Si el seguimiento se pierde: vuelva al inicio y pulse Reiniciar.
+
+USO EN EL CELULAR · MODO SIN RA
+  1. Párese en el punto de inicio (POI_1) mirando hacia la puerta, con el celular frente a usted
+     (vertical o algo inclinado) y pulse "Modo sin RA (plano y pasos)".
+  2. Camine normal con el celular en la mano, apuntando hacia adelante. La flecha verde = de frente;
+     ámbar = gire hacia donde apunta.
+  3. En cada esquina, gire: el punto del plano espera en la esquina hasta que usted gire.
+  4. Si el punto se adelanta o se atrasa mucho en el primer tramo, ajuste "Paso" con - / + (paso típico
+     0,55 a 0,75 m). Desde la primera esquina se ajusta solo.
+  5. Si la flecha apunta mal, mire hacia donde sigue el pasillo y pulse "Alinear".
+  6. Si algún paso no se cuenta, pulse "Paso manual".
+
+PROBAR EN SU CASA (ruta corta de 4,5 m)
+  - Reemplace Assets/StreamingAssets/RutaEvacuacion.json por el contenido de
+    Extras/RutaEvacuacion_habitacion.json (deje el nombre RutaEvacuacion.json).
+  - En SistemaNavegacion > Route Progress Tracker: Radio Llegada 0.4 y Distancia Aviso Giro 0.7.
+    En el objeto con Advanced HUD Manager (Canvas): Distancia Aviso Giro 0.7.
+  - Vuelva a compilar. Para la sustentación, restaure el JSON original de 16 m.
+
+PROBAR EL MODO SIN RA EN EL EDITOR
+  - Play > botón "Modo sin RA" > use "Paso manual" para avanzar.
+  - Para simular giros: SistemaNavegacion > Modo Sin RA > Rumbo Simulado Editor
+    (0 = de frente, -90 = izquierda, 90 = derecha). La ruta real gira a la izquierda (-90) en POI_2
+    y vuelve a 0 en POI_3.
+
+PROBAR EN EL EDITOR (sin celular)
+  - En el Editor no hay ARCore: INICIAR coloca la ruta directamente.
+  - Arrastre RutaStage > CamaraSimulada al campo "Camara Simulada" del Route Progress Tracker,
+    pulse Play, pulse INICIAR y mueva CamaraSimulada en la vista Scene: el HUD avanza por tramos.
+  - Antes de compilar el APK, deje ese campo vacío (en el celular igual se ignora).
+
+PROBLEMAS COMUNES
+  - Cámara negra en el celular: falta el "AR Background Renderer Feature" en el URP Renderer.
+    Use el menú 3 (lo agrega solo) o Project Validation > Fix All. Revise también que
+    Graphics API sea OpenGLES3 (menú 1).
+  - "Celular sin ARCore: use el Modo sin RA": el equipo no está en la lista de Google.
+  - Sale "Esta app requiere la versión más reciente de Servicios de Google Play para RA": ARCore
+    sigue en Required. Póngalo en Optional (paso 4) y vuelva a compilar.
+  - Modo sin RA no cuenta pasos: camine con pasos normales (no arrastrando los pies) o use Paso manual.
+    El chip dice "Sin sensores" si el celular no tiene acelerómetro/giroscopio.
+  - No aparecen los menús GameObject > XR > ...: AR Foundation no está instalado (paso 2).
+  - Errores "type or namespace ARSession not found": falta AR Foundation, o quedó Vuforia en el
+    proyecto (desinstálelo o use un proyecto nuevo).
+  - Íconos en cuadrados: seleccione los PNG de Assets/EvacuacionRA/Sprites > Texture Type:
+    Sprite (2D and UI) > Apply, y vuelva a ejecutar el menú 2.
+
+ARCHIVOS
+  Scripts/  ModoSinRA (pasos sobre la ruta), SensoresSinRA (giroscopio/brújula/acelerómetro),
+            MapaRuta2D (plano), InicioRutaController (piso + ancla), RouteProgressTracker (avance),
+            EstadoSeguimiento, AdvancedHUDManager, FeedbackMultimodal, RegistroSesion,
+            AndroidFlashlightController, AppConfig, RouteLoader, RouteData, PulseEffect3D, SafeAreaFitter
+  Editor/   ConstruirEscenaMVP (menús 1, 2 y 3)
+  StreamingAssets/RutaEvacuacion.json (ruta real de 16 m)

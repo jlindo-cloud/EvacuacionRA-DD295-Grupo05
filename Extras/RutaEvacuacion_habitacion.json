@@ -1,0 +1,10 @@
+{
+  "distanciaEntreFlechas": 0.5,
+  "alturaFlechas": 0.05,
+  "pois": [
+    {"id": "POI_1", "nombre": "Inicio (habitación)", "posX": 0.0, "posZ": 0.0, "instruccion": "Salga del Laboratorio hacia el pasillo"},
+    {"id": "POI_2", "nombre": "Primer giro", "posX": 0.0, "posZ": 1.5, "instruccion": "Avance recto por el pasillo del 2do piso"},
+    {"id": "POI_3", "nombre": "Segundo giro", "posX": -2.0, "posZ": 1.5, "instruccion": "Ingrese a la escalera de salida"},
+    {"id": "POI_4", "nombre": "Llegada (habitación)", "posX": -2.0, "posZ": 2.5, "instruccion": "¡Llegó a la zona segura!"}
+  ]
+}
